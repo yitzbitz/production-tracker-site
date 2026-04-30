@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>מעקב תהליכי ספרים</title>
+    <link rel="stylesheet" href="styles.css?v=13" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">כתיבה, עריכה, עימוד ודפוס</p>
+          <h1>דף מעקב ספרים</h1>
+        </div>
+        <div class="topbar-actions">
+          <a class="ghost-btn nav-link" href="index.html">עלונים</a>
+          <a class="ghost-btn nav-link" href="vehaer.html">והאר עינינו</a>
+          <a class="secondary-btn nav-link" href="books.html">ספרים</a>
+          <button id="seedBooksBtn" class="secondary-btn" type="button">טעינת דוגמה</button>
+          <button id="resetBooksBtn" class="ghost-btn danger" type="button">איפוס ספרים</button>
+        </div>
+      </header>
+
+      <main class="dashboard-grid">
+        <section class="panel overview-panel">
+          <div class="section-title">
+            <div>
+              <h2>תמונת מצב</h2>
+              <span>כל הספרים בתהליך</span>
+            </div>
+          </div>
+          <div id="bookStatsGrid" class="stats-grid"></div>
+        </section>
+
+        <section class="panel process-panel">
+          <div class="section-title">
+            <div>
+              <h2>ספרים</h2>
+              <span>בחר ספר כדי לעדכן שלבים</span>
+            </div>
+          </div>
+          <div id="bookList" class="process-list"></div>
+        </section>
+
+        <section class="panel form-panel">
+          <div class="section-title">
+            <div>
+              <h2>ספר חדש</h2>
+              <span>הוספה מהירה לתהליך הספרים</span>
+            </div>
+          </div>
+          <form id="bookForm" class="item-form">
+            <label>
+              שם הספר
+              <input id="bookName" name="bookName" type="text" required placeholder="לדוגמה: והאר עינינו - כרך חדש" />
+            </label>
+            <label>
+              אחראי / עורך
+              <input id="bookOwner" name="bookOwner" type="text" placeholder="שם אחראי פנימי" />
+            </label>
+            <label>
+              צריך להתבצע עד
+              <input id="bookDueDate" name="bookDueDate" type="date" />
+            </label>
+            <label>
+              הערות
+              <textarea id="bookNotes" name="bookNotes" rows="3" placeholder="מצב כתב יד, חסמים, מי צריך לאשר"></textarea>
+            </label>
+            <button class="primary-btn" type="submit">הוספת ספר</button>
+          </form>
+        </section>
+
+        <section class="panel active-panel">
+          <div class="section-title active-title">
+            <div>
+              <h2 id="activeBookTitle">ספר</h2>
+              <span id="activeBookMeta"></span>
+            </div>
+            <div class="active-actions">
+              <button id="printBooksBtn" class="ghost-btn" type="button">הדפסת דוח</button>
+              <button id="exportBooksCsvBtn" class="ghost-btn" type="button">ייצוא CSV</button>
+              <div class="progress-ring" aria-label="אחוז התקדמות">
+                <strong id="activeBookProgress">0%</strong>
+              </div>
+            </div>
+          </div>
+
+          <div id="bookStageSummary" class="stage-summary"></div>
+          <div class="toolbar">
+            <input id="bookSearchInput" type="search" placeholder="חיפוש ספר" />
+            <select id="bookStatusFilter">
+              <option value="all">כל הספרים</option>
+              <option value="open">פתוחים</option>
+              <option value="done">הושלמו</option>
+            </select>
+          </div>
+          <div id="bookItemList" class="item-list"></div>
+        </section>
+      </main>
+    </div>
+
+    <template id="bookCardTemplate">
+      <article class="process-card">
+        <button class="process-button" type="button">
+          <span class="process-name"></span>
+          <strong class="process-percent"></strong>
+        </button>
+        <div class="process-progress"><span></span></div>
+        <p class="process-meta"></p>
+      </article>
+    </template>
+
+    <template id="bookItemTemplate">
+      <article class="item-card">
+        <div class="item-header">
+          <div>
+            <h3 class="item-title"></h3>
+            <p class="item-notes"></p>
+            <p class="item-date"></p>
+          </div>
+          <div class="item-progress-ring" aria-label="אחוז התקדמות">
+            <strong class="item-percent"></strong>
+          </div>
+        </div>
+        <div class="item-progress"><span></span></div>
+        <div class="stage-checks"></div>
+        <label class="edit-control">
+          שם הספר
+          <input class="book-name-input" type="text" />
+        </label>
+        <label class="edit-control">
+          אחראי / עורך
+          <input class="book-owner-input" type="text" />
+        </label>
+        <label class="edit-control">
+          הערות
+          <textarea class="book-notes-input" rows="2"></textarea>
+        </label>
+        <label class="date-control">
+          צריך להתבצע עד
+          <input class="book-due-input" type="date" />
+        </label>
+        <label class="delay-control">
+          סיבת עיכוב / ניתוח איחור
+          <textarea class="book-delay-input" rows="2" placeholder="מה תקע את הספר בשלב הזה"></textarea>
+        </label>
+        <div class="item-actions">
+          <button class="ghost-btn complete-btn" type="button">סמן הכל</button>
+          <button class="ghost-btn clear-btn" type="button">נקה</button>
+          <button class="ghost-btn danger delete-btn" type="button">מחיקה</button>
+        </div>
+      </article>
+    </template>
+
+    <script src="books.js?v=3"></script>
+  </body>
+</html>

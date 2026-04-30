@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>מעקב והאר עינינו</title>
+    <link rel="stylesheet" href="styles.css?v=13" />
+  </head>
+  <body data-default-process="daily-booklets" data-single-process="daily-booklets">
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">ספרונים דו-חודשיים, דפוס ומשלוח</p>
+          <h1>והאר עינינו</h1>
+        </div>
+        <div class="topbar-actions">
+          <a class="ghost-btn nav-link" href="index.html">עלונים</a>
+          <a class="secondary-btn nav-link" href="vehaer.html">והאר עינינו</a>
+          <a class="ghost-btn nav-link" href="books.html">ספרים</a>
+          <button id="seedDemoBtn" class="secondary-btn" type="button">טעינת דוגמה</button>
+          <button id="resetDataBtn" class="ghost-btn danger" type="button">איפוס נתונים</button>
+        </div>
+      </header>
+
+      <main class="dashboard-grid">
+        <section class="panel overview-panel">
+          <div class="section-title">
+            <div>
+              <h2>תמונת מצב</h2>
+              <span id="overviewSubtitle">כל ספרוני והאר עינינו הפעילים</span>
+            </div>
+          </div>
+          <div id="statsGrid" class="stats-grid"></div>
+        </section>
+
+        <section class="panel process-panel">
+          <div class="section-title">
+            <div>
+              <h2>והאר עינינו</h2>
+              <span>מעקב לפי זוג חודשים ושלב</span>
+            </div>
+          </div>
+          <div id="processList" class="process-list"></div>
+        </section>
+
+        <section class="panel milestone-panel">
+          <div class="section-title">
+            <div>
+              <h2>תאריכים קריטיים</h2>
+              <span>משימות לפי תאריך ותחום</span>
+            </div>
+          </div>
+          <div id="milestoneList" class="milestone-list"></div>
+        </section>
+
+        <section class="panel active-panel">
+          <div class="section-title active-title">
+            <div>
+              <h2 id="activeProcessTitle">תהליך</h2>
+              <span id="activeProcessMeta"></span>
+            </div>
+            <div class="active-actions">
+              <button id="printReportBtn" class="ghost-btn" type="button">הדפסת דוח</button>
+              <button id="exportCsvBtn" class="ghost-btn" type="button">ייצוא CSV</button>
+              <button id="addNextLeafletBatchBtn" class="secondary-btn" type="button" hidden>פתיחת 8 עלונים הבאים</button>
+              <div class="progress-ring" aria-label="אחוז התקדמות">
+                <strong id="activeProgressValue">0%</strong>
+              </div>
+            </div>
+          </div>
+
+          <div id="stageSummary" class="stage-summary"></div>
+          <div class="toolbar">
+            <input id="searchInput" type="search" placeholder="חיפוש פריט" />
+            <select id="statusFilter">
+              <option value="all">כל הפריטים</option>
+              <option value="open">פתוחים</option>
+              <option value="done">הושלמו</option>
+            </select>
+          </div>
+          <div id="itemList" class="item-list"></div>
+        </section>
+
+        <section class="panel form-panel">
+          <div class="section-title">
+            <div>
+              <h2>ספרון חדש</h2>
+              <span>הוספה מהירה למעקב והאר עינינו</span>
+            </div>
+          </div>
+          <form id="itemForm" class="item-form">
+            <label>
+              תהליך
+              <select id="processSelect" name="processId"></select>
+            </label>
+            <label>
+              שם הספרון
+              <input id="itemName" name="itemName" type="text" required placeholder="לדוגמה: ספרון חשון-כסלו" />
+            </label>
+            <label>
+              הערות
+              <textarea id="itemNotes" name="itemNotes" rows="3" placeholder="מי אחראי, מה חסר, דדליין פנימי"></textarea>
+            </label>
+            <label>
+              תאריך קריטי
+              <input id="criticalDate" name="criticalDate" type="date" />
+            </label>
+            <button class="primary-btn" type="submit">הוספת ספרון</button>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <template id="processCardTemplate">
+      <article class="process-card">
+        <button class="process-button" type="button">
+          <span class="process-name"></span>
+          <strong class="process-percent"></strong>
+        </button>
+        <div class="process-progress"><span></span></div>
+        <p class="process-meta"></p>
+      </article>
+    </template>
+
+    <template id="itemCardTemplate">
+      <article class="item-card">
+        <div class="item-header">
+          <div>
+            <h3 class="item-title"></h3>
+            <p class="item-notes"></p>
+            <p class="item-date"></p>
+          </div>
+          <div class="item-progress-ring" aria-label="אחוז התקדמות">
+            <strong class="item-percent"></strong>
+          </div>
+        </div>
+        <div class="item-progress"><span></span></div>
+        <label class="edit-control">
+          שם הספרון
+          <input class="item-name-input" type="text" />
+        </label>
+        <div class="stage-checks"></div>
+        <label class="date-control">
+          צריך להתבצע עד
+          <input class="critical-date-input" type="date" />
+        </label>
+        <label class="delay-control">
+          סיבת עיכוב / ניתוח איחור
+          <textarea class="delay-reason-input" rows="2" placeholder="למשל: תוכן לא הגיע, עיצוב התעכב, אישור חסר"></textarea>
+        </label>
+        <div class="item-actions">
+          <button class="ghost-btn complete-btn" type="button">סמן הכל</button>
+          <button class="ghost-btn clear-btn" type="button">נקה</button>
+          <button class="ghost-btn danger delete-btn" type="button">מחיקה</button>
+        </div>
+      </article>
+    </template>
+
+    <script src="app.js?v=14"></script>
+  </body>
+</html>
